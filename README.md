@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+I'm a Full-Stack Developer passionate about building modern, scalable, and user-focused web applications that solve real-world problems.
 
-## Getting Started
+My development approach goes beyond writing code. I enjoy understanding complex problems, designing practical solutions, building reliable systems, and continuously improving the way software is developed. I believe good engineering is about writing maintainable code, making thoughtful technical decisions, and delivering products that create real value.
 
-First, run the development server:
+**Technical Expertise:**
+- **Frontend:** React.js, Next.js, TypeScript, Tailwind CSS, ShadCN UI.
+- **Backend:** Node.js, Express.js, RESTful API Development.
+- **Database:** PostgreSQL, MongoDB, Prisma ORM, Mongoose.
+- **Authentication:** JWT, Better Auth, Google OAuth.
+- **Tools:** Git, GitHub, Redux Toolkit.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**What I Focus On:**
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+→ Building responsive and scalable full-stack applications.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+→ Developing secure APIs and efficient database architectures.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+→ Creating reusable components and maintainable codebases.
 
-## Learn More
+→ Solving real-world problems through practical software solutions.
 
-To learn more about Next.js, take a look at the following resources:
+→ Leveraging AI-assisted development tools for faster debugging, exploring solutions, and improving productivity without compromising engineering quality.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Experience & Projects:**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+I completed a Full-Stack Developer Internship at JEVXO, where I worked on responsive, role-based dashboards, reusable components, API integration, and database management. I received an Outstanding internship evaluation.
 
-## Deploy on Vercel
+I've also developed projects including a Smart Attendance Management System featuring AI-powered face recognition, liveness detection, GPS-based geofencing, and mobile app integration, along with a full-stack E-commerce Platform featuring product management, order tracking, payment workflows, and administrative analytics.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+I'm continuously learning, experimenting with modern technologies, and improving my software engineering skills through hands-on projects.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Currently, I'm open to Junior Full-Stack Developer opportunities** where I can contribute to meaningful products, collaborate with experienced teams, solve challenging problems, and grow as a software engineer.
+
+Always interested in connecting with developers, engineers, founders, and technology enthusiasts who are passionate about building great software.
