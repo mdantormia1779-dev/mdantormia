@@ -7,148 +7,214 @@ import { FaDownload, FaBars, FaTimes } from "react-icons/fa";
 import { FiSend } from "react-icons/fi";
 import gsap from "gsap";
 
+const NAV_LINKS = [
+  { name: "Home", href: "/" },
+  { name: "About", href: "/about" },
+  { name: "Projects", href: "/project" },
+  { name: "Contact", href: "/contact" },
+];
+
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+
   const pathname = usePathname();
   const mobileMenuRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 30) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 30);
     };
-    window.addEventListener("scroll", handleScroll);
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
-    if (mobileOpen && mobileMenuRef.current) {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen || !mobileMenuRef.current) return;
+
+    const ctx = gsap.context(() => {
       gsap.fromTo(
         mobileMenuRef.current,
-        { opacity: 0, y: -15, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "power2.out" }
+        { opacity: 0, y: -10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.3,
+          ease: "power2.out",
+        }
       );
-    }
+    }, mobileMenuRef);
+
+    return () => ctx.revert();
   }, [mobileOpen]);
 
   const handleDownload = () => {
-    const link = document.createElement("a");
-    link.href = "/api/cv/download";
-    link.setAttribute("download", "");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    if (isDownloading) return;
+
+    setIsDownloading(true);
+
+    try {
+      const link = document.createElement("a");
+      link.href = "/api/cv/download";
+      link.setAttribute("download", "Md_Antor_Mia_CV.pdf");
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      setTimeout(() => setIsDownloading(false), 1200);
+    }
   };
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
-    { name: "Projects", href: "/project" },
-    { name: "Contact", href: "/contact" },
-  ];
+  const isActiveLink = (href) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 pt-3 pb-2 px-4 sm:px-6 lg:px-8 transition-all duration-300">
+    <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 lg:px-8 pt-4 pointer-events-none">
       <div
-        className={`container mx-auto transition-all duration-300 rounded-2xl ${
-          scrolled
-            ? "bg-[#07192d]/90 backdrop-blur-xl border border-cyan-500/30 shadow-2xl shadow-cyan-950/60 px-4 sm:px-6 py-2.5"
-            : "bg-[#07192d]/50 backdrop-blur-md border border-cyan-500/15 px-4 sm:px-6 py-3"
-        }`}
+        className={`
+          pointer-events-auto mx-auto max-w-6xl
+          rounded-2xl transition-all duration-500 ease-out
+          ${
+            scrolled
+              ? "bg-slate-950/60 backdrop-blur-2xl border border-white/[0.10] shadow-[0_8px_32px_rgba(0,0,0,0.18)]"
+              : "bg-transparent border border-transparent backdrop-blur-[2px]"
+          }
+          px-4 sm:px-6 py-3
+        `}
       >
-        <div className="flex items-center justify-between">
-          {/* LOGO BRANDING */}
+        <div className="flex items-center justify-between gap-4">
+          {/* BRAND LOGO */}
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-2xl font-black tracking-tight"
+            className="group flex items-center gap-2.5 shrink-0 whitespace-nowrap"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-400 via-sky-300 to-indigo-500 p-[2px] transition-transform duration-300 group-hover:rotate-6 shadow-md shadow-cyan-500/20">
-              <div className="w-full h-full bg-[#07192d] rounded-[10px] flex items-center justify-center font-black text-white text-lg sm:text-xl">
-                A
-              </div>
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-cyan-400/30 bg-white/[0.04] flex items-center justify-center transition-all duration-300 group-hover:border-cyan-400/60 group-hover:bg-cyan-400/10">
+              <span className="text-cyan-300 font-bold text-xl">A</span>
             </div>
-            <span className="text-white font-extrabold text-xl sm:text-2xl tracking-wide">
-              Antor<span className="text-cyan-400 animate-pulse">.</span>
-            </span>
+
+            <div className="flex flex-col leading-none">
+              <span className="text-white font-bold text-base sm:text-lg tracking-tight">
+                Antor <span className="text-cyan-400">Mia</span>
+              </span>
+              <span className="mt-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300/80">
+                Full Stack Developer
+              </span>
+            </div>
           </Link>
 
-          {/* DESKTOP NAV LINKS (CENTER PILL) */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#07192d]/80 border border-cyan-500/20 rounded-xl p-1.5 backdrop-blur-md shadow-inner">
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+          {/* DESKTOP NAVIGATION */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-1"
+          >
+            {NAV_LINKS.map((link) => {
+              const active = isActiveLink(link.href);
+
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                    isActive
-                      ? "text-cyan-300 bg-cyan-500/20 border border-cyan-500/40 font-semibold shadow-sm shadow-cyan-500/20"
-                      : "text-slate-300 hover:text-white hover:bg-cyan-500/10"
-                  }`}
+                  aria-current={active ? "page" : undefined}
+                  className={`
+                    relative px-4 py-2 rounded-lg
+                    text-sm font-medium transition-all duration-300
+                    ${
+                      active
+                        ? "text-cyan-300 bg-white/[0.06]"
+                        : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                    }
+                  `}
                 >
                   {link.name}
-                  {isActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-400 rounded-full shadow-[0_0_8px_#38bdf8]" />
+
+                  {active && (
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-cyan-400" />
                   )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* RIGHT ACTION BUTTONS */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* DESKTOP ACTIONS */}
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
             <Link
               href="/contact"
-              className="px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-cyan-300 transition-colors flex items-center gap-1.5 rounded-xl hover:bg-cyan-950/40 border border-transparent hover:border-cyan-500/20"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-cyan-300 transition-colors duration-300"
             >
-              <FiSend className="text-cyan-400" /> Hire Me
+              <FiSend className="text-cyan-400" />
+              Hire Me
             </Link>
 
             <button
+              type="button"
               onClick={handleDownload}
-              className="group relative px-5 py-2 rounded-xl font-semibold text-sm text-white overflow-hidden shadow-lg shadow-cyan-950/50 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+              disabled={isDownloading}
+              className="
+                flex items-center gap-2 px-4 py-2
+                rounded-lg text-sm font-semibold
+                bg-cyan-400 text-slate-950
+                hover:bg-cyan-300
+                transition-all duration-300
+                hover:-translate-y-0.5
+                disabled:opacity-60
+              "
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-cyan-500 via-sky-400 to-indigo-600 transition-all duration-300 group-hover:opacity-95" />
-              <span className="relative flex items-center gap-2">
-                <FaDownload className="text-xs transition-transform group-hover:-translate-y-0.5" />
-                Download CV
-              </span>
+              <FaDownload className="text-xs" />
+              {isDownloading ? "Downloading..." : "Download CV"}
             </button>
           </div>
 
-          {/* MOBILE MENU TOGGLE */}
+          {/* MOBILE TOGGLE */}
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-slate-200 hover:text-white focus:outline-none transition-colors"
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="md:hidden p-2.5 rounded-lg border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] transition"
             aria-label="Toggle Navigation"
+            aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+            {mobileOpen ? <FaTimes size={17} /> : <FaBars size={17} />}
           </button>
         </div>
 
-        {/* MOBILE MENU DROPDOWN */}
+        {/* MOBILE MENU */}
         {mobileOpen && (
           <div
             ref={mobileMenuRef}
-            className="md:hidden mt-3 p-4 rounded-xl bg-[#07192d]/98 backdrop-blur-2xl border border-cyan-500/30 shadow-2xl space-y-3"
+            className="
+              md:hidden mt-4 p-3
+              rounded-xl bg-slate-950/90
+              backdrop-blur-2xl
+              border border-white/10
+              shadow-xl
+            "
           >
-            <nav className="flex flex-col space-y-1.5">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+            <nav className="flex flex-col gap-1">
+              {NAV_LINKS.map((link) => {
+                const active = isActiveLink(link.href);
+
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      isActive
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold"
-                        : "text-slate-300 hover:bg-cyan-950/50 hover:text-white"
-                    }`}
+                    className={`
+                      px-4 py-3 rounded-lg text-sm font-medium
+                      transition-all duration-300
+                      ${
+                        active
+                          ? "text-cyan-300 bg-cyan-400/10"
+                          : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                      }
+                    `}
                   >
                     {link.name}
                   </Link>
@@ -156,22 +222,38 @@ const Navbar = () => {
               })}
             </nav>
 
-            <div className="pt-2 border-t border-cyan-500/20 flex flex-col gap-2">
+            <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-white/10">
               <button
+                type="button"
                 onClick={() => {
                   handleDownload();
                   setMobileOpen(false);
                 }}
-                className="w-full py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 via-sky-400 to-indigo-600 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-cyan-900/40 active:scale-95 transition-transform"
+                className="
+                  w-full py-3 rounded-lg
+                  bg-cyan-400 text-slate-950
+                  text-sm font-semibold
+                  flex items-center justify-center gap-2
+                  hover:bg-cyan-300 transition
+                "
               >
-                <FaDownload /> Download CV
+                <FaDownload className="text-xs" />
+                Download CV
               </button>
+
               <Link
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-2.5 rounded-lg border border-cyan-500/30 text-center text-sm font-medium text-cyan-300 hover:bg-cyan-950/50 transition flex items-center justify-center gap-2"
+                className="
+                  w-full py-3 rounded-lg
+                  border border-white/10
+                  text-cyan-300 text-sm font-medium
+                  flex items-center justify-center gap-2
+                  hover:bg-white/[0.05] transition
+                "
               >
-                <FiSend className="text-cyan-400" /> Hire Me
+                <FiSend />
+                Hire Me
               </Link>
             </div>
           </div>
