@@ -347,36 +347,6 @@ const AboutPage = () => {
           </div>
         </motion.section>
 
-        {/* ============ SKILLS ============ */}
-        <motion.section {...reveal}>
-          <SectionTitle Icon={FaCode}>Tech stack</SectionTitle>
-          <div className="grid lg:grid-cols-3 gap-4">
-            {SKILLS.map(({ title, Icon, items }) => (
-              <Card key={title} className="p-5">
-                <h3 className="flex items-center gap-2 text-base font-semibold text-white mb-4">
-                  <Icon className="text-[#38BDF8]" size={15} aria-hidden="true" />
-                  {title}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {items.map(({ name, Icon: Skill, color }) => (
-                    <li
-                      key={name}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#0B1526]/60 border border-slate-400/15 px-3 py-1.5 text-xs font-medium text-[#CBD5E1]"
-                    >
-                      {Skill ? (
-                        <Skill size={14} style={{ color }} aria-hidden="true" />
-                      ) : (
-                        <FaLayerGroup size={12} className="text-[#38BDF8]" aria-hidden="true" />
-                      )}
-                      {name}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
-        </motion.section>
-
         {/* ============ EXPERIENCE ============ */}
         <motion.section {...reveal}>
           <SectionTitle Icon={FaBriefcase}>Experience</SectionTitle>
