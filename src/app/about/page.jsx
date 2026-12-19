@@ -1,271 +1,556 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  FaUser,
-  FaLaptopCode,
-  FaRocket,
-  FaGraduationCap,
-  FaDownload,
-  FaCheckCircle,
+  FaAward,
   FaBriefcase,
+  FaCertificate,
+  FaCheckCircle,
   FaCode,
+  FaDownload,
+  FaCss3Alt,
+  FaEnvelope,
+  FaExternalLinkAlt,
+  FaHtml5,
+  FaGithub,
+  FaGraduationCap,
+  FaLanguage,
+  FaLayerGroup,
+  FaLinkedinIn,
+  FaGlobe,
+  FaMapMarkerAlt,
+  FaPhoneAlt,
   FaServer,
-  FaMobileAlt,
+  FaShieldAlt,
 } from "react-icons/fa";
 import { FiSend } from "react-icons/fi";
-import { motion } from "framer-motion";
-import gsap from "gsap";
+import {
+  SiExpress,
+  SiGoogle,
+  SiJavascript,
+  SiJsonwebtokens,
+  SiMongodb,
+  SiNextdotjs,
+  SiNodedotjs,
+  SiPostgresql,
+  SiPrisma,
+  SiPython,
+  SiReact,
+  SiReacthookform,
+  SiRedux,
+  SiTailwindcss,
+  SiTypescript,
+} from "react-icons/si";
+
+/* =====================================================
+   EDIT YOUR DETAILS HERE
+   ===================================================== */
+
+const PROFILE = {
+  name: "Md Antor Mia",
+  role: "Full-Stack Developer",
+  summary:
+    "I build responsive, production-ready web apps, from the interface to the API and database.",
+  location: "Dhaka, Bangladesh",
+  phone: "+8801318964063",
+  email: "mdantormia1779@gmail.com",
+  // Leave empty ("") to hide a link
+  github: "",
+  linkedin: "",
+  portfolio: "",
+};
+
+const FACTS = [
+  { Icon: FaAward, value: "Outstanding", label: "Internship grade" },
+  { Icon: FaCertificate, value: "2", label: "Certifications" },
+  { logo: "/habiganj.jpeg", value: "4th sem", label: "Diploma in CST" },
+];
+
+// color = brand color of the icon. Leave Icon out to get a generic icon.
+const SKILLS = [
+  {
+    title: "Frontend",
+    Icon: FaCode,
+    items: [
+      { name: "JavaScript", Icon: SiJavascript, color: "#F7DF1E" },
+      { name: "TypeScript", Icon: SiTypescript, color: "#3178C6" },
+      { name: "React.js", Icon: SiReact, color: "#61DAFB" },
+      { name: "Next.js", Icon: SiNextdotjs, color: "#FFFFFF" },
+      { name: "HTML5", Icon: FaHtml5, color: "#E34F26" },
+      { name: "CSS3", Icon: FaCss3Alt, color: "#1572B6" },
+      { name: "Tailwind CSS", Icon: SiTailwindcss, color: "#38BDF8" },
+      { name: "ShadCN UI" },
+    ],
+  },
+  {
+    title: "Backend & Database",
+    Icon: FaServer,
+    items: [
+      { name: "Node.js", Icon: SiNodedotjs, color: "#5FA04E" },
+      { name: "Express.js", Icon: SiExpress, color: "#FFFFFF" },
+      { name: "Python", Icon: SiPython, color: "#3776AB" },
+      { name: "MongoDB", Icon: SiMongodb, color: "#47A248" },
+      { name: "PostgreSQL", Icon: SiPostgresql, color: "#4169E1" },
+      { name: "Prisma", Icon: SiPrisma, color: "#FFFFFF" },
+      { name: "Mongoose" },
+      { name: "REST APIs" },
+    ],
+  },
+  {
+    title: "Auth & State",
+    Icon: FaShieldAlt,
+    items: [
+      { name: "JWT", Icon: SiJsonwebtokens, color: "#F5426C" },
+      { name: "Better Auth" },
+      { name: "Google OAuth", Icon: SiGoogle, color: "#4285F4" },
+      { name: "Redux Toolkit", Icon: SiRedux, color: "#764ABC" },
+      { name: "React Hook Form", Icon: SiReacthookform, color: "#EC5990" },
+      { name: "Yup" },
+    ],
+  },
+];
+
+const EXPERIENCE = {
+  role: "MERN Stack Developer Intern",
+  org: "JEVXO",
+  logo: "/jevxo.jpg",
+  period: "Jul – Aug 2026",
+  badge: "Outstanding",
+  points: [
+    "Built role-based dashboards with React, Next.js, TypeScript and Tailwind CSS",
+    "Worked on features end to end: components, API integration and database",
+  ],
+  demo: "", // Live demo link (optional)
+  github: "", // GitHub link (optional)
+};
+
+// link: certificate URL (optional)
+const CERTIFICATES = [
+  {
+    title: "Complete Web Development Course",
+    issuer: "Programming Hero",
+    logo: "/programminghero.jpg",
+    meta: "Batch 13",
+    link: "",
+  },
+  {
+    title: "MERN Stack Developer Internship",
+    issuer: "JEVXO",
+    logo: "/jevxo.jpg",
+    meta: "Grade: Outstanding",
+    link: "",
+  },
+];
+
+const EDUCATION = {
+  degree: "Diploma in Computer Science & Technology",
+  school: "Habiganj Polytechnic Institute",
+  status: "4th semester",
+  graduation: "Graduating 2028",
+};
+
+const LANGUAGES = [
+  { name: "Bengali", level: "Native", dots: 5 },
+  { name: "English", level: "Conversational", dots: 3 },
+];
+
+/* =====================================================
+   SMALL PIECES
+   ===================================================== */
+
+const Card = ({ children, className = "" }) => (
+  <div className={`rounded-2xl bg-[#11223A]/80 border border-slate-400/15 ${className}`}>
+    {children}
+  </div>
+);
+
+const SectionTitle = ({ Icon, children }) => (
+  <h2 className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold text-white mb-6">
+    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
+      <Icon size={16} aria-hidden="true" />
+    </span>
+    {children}
+  </h2>
+);
+
+const IconLink = ({ href, label, children }) => {
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target={href.startsWith("http") ? "_blank" : undefined}
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
+      className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#11223A]/85 border border-slate-400/20 text-[#CBD5E1] hover:text-[#38BDF8] hover:border-[#38BDF8]/50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+    >
+      {children}
+    </a>
+  );
+};
+
+const Logo = ({ src, alt, size = "h-12 w-12" }) => (
+  <span
+    className={`flex ${size} shrink-0 overflow-hidden rounded-xl border border-slate-400/20`}
+  >
+    <img src={src} alt={alt} className="h-full w-full object-cover" />
+  </span>
+);
+
+/* =====================================================
+   PAGE
+   ===================================================== */
 
 const AboutPage = () => {
-  const containerRef = useRef(null);
+  const reduce = useReducedMotion();
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".about-page-anim",
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power2.out" }
-      );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const milestones = [
-    {
-      icon: <FaUser className="text-cyan-400" />,
-      title: "Who I Am",
-      desc: "A dedicated MERN & Full-Stack Developer from Bangladesh building high-performance, user-centric web & mobile applications.",
-    },
-    {
-      icon: <FaGraduationCap className="text-sky-300" />,
-      title: "Education",
-      desc: "Diploma in Computer Science & Technology at Habiganj Polytechnic Institute.",
-    },
-    {
-      icon: <FaLaptopCode className="text-emerald-400" />,
-      title: "Core Stack",
-      desc: "Proficient in React.js, Next.js 15, TypeScript, Tailwind CSS, Node.js, Prisma ORM, MongoDB & PostgreSQL.",
-    },
-    {
-      icon: <FaRocket className="text-indigo-400" />,
-      title: "My Goal",
-      desc: "To contribute to real-world impactful software projects while growing into an industry-leading Full-Stack Engineer.",
-    },
-  ];
-
-  const highlights = [
-    {
-      icon: <FaBriefcase className="text-cyan-400" />,
-      title: "Frontend Intern @ JEVXO Software",
-      desc: "Built responsive dashboards and reusable UI components using React, Next.js, TypeScript, Tailwind CSS, and Git workflows.",
-    },
-    {
-      icon: <FaMobileAlt className="text-emerald-400" />,
-      title: "Smart AI Attendance System",
-      desc: "Developed full-stack platform & React Native mobile app with AI Face Recognition, Liveness Check, and GPS Geofencing.",
-    },
-    {
-      icon: <FaServer className="text-sky-300" />,
-      title: "Modern E-Commerce Engine",
-      desc: "Engineered single-vendor full-stack e-commerce with Redux Toolkit, Prisma, PostgreSQL, GSAP, live order tracking, and revenue analytics.",
-    },
-  ];
-
-  const principles = [
-    {
-      title: "Clean & Maintainable Code Architecture",
-      desc: "Writing modular, self-documenting code using TypeScript, reusable components, and standard folder structures.",
-    },
-    {
-      title: "Performance & SEO Optimization",
-      desc: "Optimizing Core Web Vitals, server-side rendering (SSR/SSG) in Next.js, and lightweight asset delivery.",
-    },
-    {
-      title: "Pixel-Perfect Responsive UI/UX",
-      desc: "Ensuring layouts render seamlessly across mobile phones, tablets, laptops, and ultra-wide screens.",
-    },
-    {
-      title: "Continuous Learning & Engineering Growth",
-      desc: "Constantly mastering new full-stack tools, ORMs, state management, and modern web engineering best practices.",
-    },
-  ];
-
-  // Framer Motion Animation Variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.1 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 25 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  const reveal = {
+    initial: reduce ? false : { opacity: 0, y: 16 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.45, ease: "easeOut" },
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="py-12 md:py-20 bg-[#07192d] text-white relative overflow-hidden min-h-screen"
-    >
-      {/* BACKGROUND DECORATIVE GLOWS */}
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-cyan-600/10 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/3 -right-32 w-96 h-96 bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none" />
+    <main className="relative min-h-screen bg-[#0B1526] text-[#F1F5F9] overflow-hidden py-14 md:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[320px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl"
+      />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl relative z-10">
-        {/* HEADER SECTION */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <div className="about-page-anim inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-semibold backdrop-blur-md">
-            <FaUser className="text-xs text-cyan-400" />
-            Full Professional Biography
-          </div>
-          <h1 className="about-page-anim text-3xl sm:text-5xl md:text-6xl font-black tracking-tight">
-            Driven by Passion,{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
-              Powered by Code
-            </span>
-          </h1>
-          <p className="about-page-anim text-slate-300 text-sm sm:text-base leading-relaxed">
-            Get to know my engineering background, technical expertise, and journey as a MERN & Full-Stack Developer.
-          </p>
-        </div>
-
-        {/* HERO BIO CARD (NO IMAGE - MODERN TECH BANNER) */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="bg-[#091d34]/80 backdrop-blur-xl border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl shadow-cyan-950/50 mb-12 relative overflow-hidden"
+      <div className="relative z-10 container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* ============ HERO ============ */}
+        <motion.section
+          {...reveal}
+          className="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-14 items-center"
         >
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
-              <div>
-                <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-                  Md Antor <span className="text-cyan-400">Mia</span>
-                </h2>
-                <p className="text-cyan-300 font-semibold text-sm sm:text-base mt-1">
-                  MERN Stack & Full-Stack Software Developer
-                </p>
-              </div>
-
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium w-fit">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                Open for Full-Time & Freelance Roles
-              </div>
+          {/* Portrait */}
+          <div className="relative mt-6  mx-auto w-full max-w-md lg:max-w-none">
+            <div className="relative overflow-hidden rounded-2xl border border-[#38BDF8]/25 aspect-[4/5] lg:aspect-auto lg:h-[600px]">
+              <img
+                src="/antor.png"
+                alt={PROFILE.name}
+                className="h-full w-full object-cover object-top"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0B1526]/70 via-transparent to-transparent"
+              />
             </div>
 
-            <p className="text-slate-200 leading-relaxed text-sm sm:text-base">
-              Motivated <span className="text-cyan-300 font-semibold">MERN Stack Developer</span> with hands-on experience in building responsive, scalable, and user-friendly web and mobile applications. I hold a Diploma in Computer Science & Technology from Habiganj Polytechnic Institute and have honed my engineering skills through real-world projects and industrial internships[cite: 1, 2].
+            <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#0B1526]/80 backdrop-blur-md border border-emerald-400/30 px-3 py-1.5 text-xs font-medium text-emerald-300">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Open to work
+            </div>
+
+            <div className="absolute -bottom-4 left-4 right-4 sm:left-6 sm:right-auto flex items-center gap-3 rounded-2xl bg-[#11223A]/95 backdrop-blur-md border border-slate-400/20 px-4 py-3 shadow-xl">
+              <Logo src="/jevxo.jpg" alt="JEVXO" size="h-10 w-10" />
+              <div>
+                <p className="text-sm font-bold text-white leading-tight">
+                  Outstanding intern
+                </p>
+                <p className="text-xs text-[#94A3B8]">JEVXO, 2026</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Intro */}
+          <div className="space-y-6 text-center lg:text-left pt-4 lg:pt-0">
+            <div>
+              <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
+                {PROFILE.name}
+              </h1>
+              <p className="mt-2 text-lg sm:text-xl font-medium text-[#38BDF8]">
+                {PROFILE.role}
+              </p>
+            </div>
+
+            <p className="max-w-lg text-base leading-relaxed text-[#CBD5E1] mx-auto lg:mx-0">
+              {PROFILE.summary}
             </p>
 
-            <p className="text-slate-300 leading-relaxed text-xs sm:text-sm md:text-base">
-              Having completed a 2-month internship as a <span className="text-white font-semibold">Frontend Developer at JEVXO Software</span>, I excel at building clean dashboard interfaces, complex state management, and modern API integrations using <span className="text-sky-300 font-medium">Next.js, React, TypeScript, Prisma ORM, Tailwind CSS,</span> and <span className="text-indigo-300 font-medium">Node.js</span>[cite: 1, 2].
-            </p>
+            <div className="flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-1.5 text-sm text-[#94A3B8]">
+              <span className="flex items-center gap-2">
+                <FaMapMarkerAlt className="text-[#38BDF8]" aria-hidden="true" />
+                {PROFILE.location}
+              </span>
+              <a
+                href={`tel:${PROFILE.phone}`}
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <FaPhoneAlt size={12} className="text-[#38BDF8]" aria-hidden="true" />
+                {PROFILE.phone}
+              </a>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <FaEnvelope size={13} className="text-[#38BDF8]" aria-hidden="true" />
+                {PROFILE.email}
+              </a>
+            </div>
 
-            <div className="flex flex-wrap gap-3.5 pt-2">
+            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {FACTS.map(({ Icon, logo, value, label }) => (
+                <li
+                  key={label}
+                  className="flex items-center gap-3 rounded-xl bg-[#11223A]/80 border border-slate-400/15 px-3.5 py-3 text-left"
+                >
+                  {logo ? (
+                    <Logo src={logo} alt="Habiganj Polytechnic Institute" size="h-10 w-10" />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white leading-tight">{value}</p>
+                    <p className="text-[11px] text-[#94A3B8] leading-tight mt-0.5">{label}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <a
                 href="/api/cv/download"
                 download
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-400 to-indigo-600 font-bold text-xs sm:text-sm text-white shadow-lg shadow-cyan-950/50 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#0B1526] text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
               >
-                <FaDownload /> Download Resume
+                <FaDownload aria-hidden="true" />
+                Download resume
               </a>
-
               <Link
                 href="/contact"
-                className="px-6 py-3 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-500/30 font-semibold text-xs sm:text-sm text-cyan-200 hover:text-white transition-all flex items-center gap-2 shadow-md backdrop-blur-md active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#11223A]/85 hover:bg-[#182F4D] border border-slate-400/20 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
               >
-                <FiSend className="text-cyan-400" /> Let’s Talk
+                <FiSend className="text-[#38BDF8]" aria-hidden="true" />
+                Let’s talk
               </Link>
+              <div className="flex gap-2">
+                <IconLink href={PROFILE.github} label="GitHub">
+                  <FaGithub size={17} />
+                </IconLink>
+                <IconLink href={PROFILE.linkedin} label="LinkedIn">
+                  <FaLinkedinIn size={17} />
+                </IconLink>
+                <IconLink href={PROFILE.portfolio} label="Portfolio">
+                  <FaGlobe size={17} />
+                </IconLink>
+              </div>
             </div>
           </div>
-        </motion.div>
+        </motion.section>
 
-        {/* MILESTONE CARDS */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12"
-        >
-          {milestones.map((card, idx) => (
-            <motion.div
-              key={idx}
-              variants={itemVariants}
-              className="bg-[#091d34]/70 backdrop-blur-xl border border-cyan-500/20 hover:border-cyan-400/50 rounded-3xl p-5 shadow-xl transition-all duration-300 hover:-translate-y-1.5 group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
-                {card.icon}
-              </div>
-              <h3 className="text-lg font-bold text-white mb-1.5">{card.title}</h3>
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{card.desc}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* KEY HIGHLIGHTS & EXPERIENCE BENTO */}
-        <div className="about-page-anim mb-12">
-          <h3 className="text-xl sm:text-2xl font-extrabold text-white text-center mb-8 flex items-center justify-center gap-2">
-            <FaCode className="text-cyan-400" /> Key Engineering Achievements
-          </h3>
-
-          <div className="grid md:grid-cols-3 gap-5">
-            {highlights.map((item, idx) => (
-              <motion.div
-                key={idx}
-                whileHover={{ y: -5 }}
-                className="p-6 rounded-3xl bg-[#091d34]/70 border border-cyan-500/20 hover:border-cyan-500/40 transition-all flex flex-col justify-between shadow-xl"
-              >
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-lg">
-                    {item.icon}
-                  </div>
-                  <h4 className="text-base font-bold text-white">{item.title}</h4>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{item.desc}</p>
-                </div>
-              </motion.div>
+        {/* ============ SKILLS ============ */}
+        <motion.section {...reveal}>
+          <SectionTitle Icon={FaCode}>Tech stack</SectionTitle>
+          <div className="grid lg:grid-cols-3 gap-4">
+            {SKILLS.map(({ title, Icon, items }) => (
+              <Card key={title} className="p-5">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-white mb-4">
+                  <Icon className="text-[#38BDF8]" size={15} aria-hidden="true" />
+                  {title}
+                </h3>
+                <ul className="flex flex-wrap gap-2">
+                  {items.map(({ name, Icon: Skill, color }) => (
+                    <li
+                      key={name}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#0B1526]/60 border border-slate-400/15 px-3 py-1.5 text-xs font-medium text-[#CBD5E1]"
+                    >
+                      {Skill ? (
+                        <Skill size={14} style={{ color }} aria-hidden="true" />
+                      ) : (
+                        <FaLayerGroup size={12} className="text-[#38BDF8]" aria-hidden="true" />
+                      )}
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             ))}
           </div>
-        </div>
+        </motion.section>
 
-        {/* CORE DEVELOPMENT PRINCIPLES */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="bg-[#091d34]/80 backdrop-blur-xl border border-cyan-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl shadow-cyan-950/50"
-        >
-          <h3 className="text-xl sm:text-2xl font-extrabold text-white text-center mb-8">
-            My Core <span className="text-cyan-400">Development Philosophy</span>
-          </h3>
-
-          <div className="grid md:grid-cols-2 gap-5">
-            {principles.map((p, idx) => (
-              <div
-                key={idx}
-                className="p-5 rounded-2xl bg-cyan-950/30 border border-cyan-500/15 hover:border-cyan-500/30 transition-all flex items-start gap-3.5"
-              >
-                <FaCheckCircle className="text-cyan-400 text-lg mt-0.5 shrink-0" />
+        {/* ============ EXPERIENCE ============ */}
+        <motion.section {...reveal}>
+          <SectionTitle Icon={FaBriefcase}>Experience</SectionTitle>
+          <Card className="p-6 sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <Logo src={EXPERIENCE.logo} alt={EXPERIENCE.org} size="h-14 w-14" />
                 <div>
-                  <h4 className="text-sm sm:text-base font-bold text-white mb-0.5">{p.title}</h4>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{p.desc}</p>
+                  <h3 className="text-lg font-bold text-white">{EXPERIENCE.role}</h3>
+                  <p className="text-sm font-medium text-[#38BDF8]">{EXPERIENCE.org}</p>
+                  <p className="text-xs text-[#94A3B8] mt-0.5">{EXPERIENCE.period}</p>
                 </div>
               </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 px-3 py-1 text-xs font-medium text-emerald-300">
+                <FaAward aria-hidden="true" />
+                {EXPERIENCE.badge}
+              </span>
+            </div>
+
+            <ul className="mt-5 space-y-2.5">
+              {EXPERIENCE.points.map((p) => (
+                <li key={p} className="flex items-start gap-2.5 text-sm text-[#CBD5E1]">
+                  <FaCheckCircle className="mt-0.5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+
+            {(EXPERIENCE.demo || EXPERIENCE.github) && (
+              <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+                {EXPERIENCE.demo && (
+                  <a
+                    href={EXPERIENCE.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[#38BDF8] hover:text-[#7DD3FC] transition-colors"
+                  >
+                    Live demo
+                    <FaExternalLinkAlt size={11} aria-hidden="true" />
+                  </a>
+                )}
+                {EXPERIENCE.github && (
+                  <a
+                    href={EXPERIENCE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[#38BDF8] hover:text-[#7DD3FC] transition-colors"
+                  >
+                    <FaGithub aria-hidden="true" />
+                    GitHub
+                  </a>
+                )}
+              </div>
+            )}
+          </Card>
+        </motion.section>
+
+        {/* ============ CERTIFICATIONS ============ */}
+        <motion.section {...reveal}>
+          <SectionTitle Icon={FaCertificate}>Certifications</SectionTitle>
+          <div className="grid md:grid-cols-2 gap-4">
+            {CERTIFICATES.map(({ title, issuer, logo, meta, link }) => (
+              <Card
+                key={title}
+                className="p-6 border-[#38BDF8]/25 bg-gradient-to-br from-[#38BDF8]/10 to-[#11223A]/80"
+              >
+                <div className="flex items-center gap-4">
+                  <Logo src={logo} alt={issuer} size="h-14 w-14" />
+                  <div className="min-w-0">
+                    <h3 className="text-base font-bold text-white leading-snug">{title}</h3>
+                    <p className="text-sm text-[#94A3B8] mt-0.5">{issuer}</p>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1526]/60 border border-slate-400/15 px-3 py-1 text-xs text-[#CBD5E1]">
+                    <FaCheckCircle className="text-emerald-400" aria-hidden="true" />
+                    {meta}
+                  </span>
+                  {link && (
+                    <a
+                      href={link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#38BDF8] hover:text-[#7DD3FC] transition-colors"
+                    >
+                      View certificate
+                      <FaExternalLinkAlt size={11} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </Card>
             ))}
           </div>
-        </motion.div>
+        </motion.section>
 
+        {/* ============ EDUCATION + LANGUAGES ============ */}
+        <motion.section {...reveal} className="grid md:grid-cols-[1.4fr_1fr] gap-4">
+          <div>
+            <SectionTitle Icon={FaGraduationCap}>Education</SectionTitle>
+            <Card className="p-6 flex items-start gap-4 h-[calc(100%-4.25rem)]">
+              <Logo src="/habiganj.jpeg" alt={EDUCATION.school} size="h-14 w-14" />
+              <div>
+                <h3 className="text-lg font-bold text-white">{EDUCATION.degree}</h3>
+                <p className="text-sm font-medium text-[#38BDF8]">{EDUCATION.school}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#CBD5E1]">
+                  <span className="rounded-full bg-[#0B1526]/60 border border-slate-400/15 px-3 py-1">
+                    {EDUCATION.status}
+                  </span>
+                  <span className="rounded-full bg-[#0B1526]/60 border border-slate-400/15 px-3 py-1">
+                    {EDUCATION.graduation}
+                  </span>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          <div>
+            <SectionTitle Icon={FaLanguage}>Languages</SectionTitle>
+            <Card className="p-6 space-y-5 h-[calc(100%-4.25rem)]">
+              {LANGUAGES.map(({ name, level, dots }) => (
+                <div key={name} className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold text-white">{name}</p>
+                    <p className="text-xs text-[#94A3B8]">{level}</p>
+                  </div>
+                  <div
+                    className="flex gap-1.5"
+                    role="img"
+                    aria-label={`${dots} out of 5`}
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span
+                        key={n}
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          n <= dots ? "bg-[#38BDF8]" : "bg-slate-400/20"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </Card>
+          </div>
+        </motion.section>
+
+        {/* ============ CLOSING CTA ============ */}
+        <motion.section
+          {...reveal}
+          className="rounded-3xl border border-[#38BDF8]/25 bg-gradient-to-br from-[#38BDF8]/10 to-[#2563EB]/5 px-6 py-10 text-center space-y-5"
+        >
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">
+            Looking for a developer to join your team?
+          </h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#0B1526] text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            >
+              <FiSend aria-hidden="true" />
+              Get in touch
+            </Link>
+            <a
+              href="/api/cv/download"
+              download
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#11223A]/85 hover:bg-[#182F4D] border border-slate-400/20 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
+            >
+              <FaDownload className="text-[#38BDF8]" aria-hidden="true" />
+              Download resume
+            </a>
+          </div>
+        </motion.section>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -133,4 +133,14 @@
     print-color-adjust: exact !important;
   }
 }
-
+
+:root {
+  --bg-alpine: #0b1526;
+  --surface-lake: #11223a;
+  --surface-elevated: #182f4d;
+  --accent-glacier: #38bdf8;
+  --accent-cobalt: #2563eb;
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-mist: rgba(148, 163, 184, 0.18);
+}
