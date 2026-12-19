@@ -15,7 +15,7 @@ const ProjectCard = ({ project, index, onOpen }) => {
 
   return (
     <article
-      className="project-card group relative rounded-3xl bg-gradient-to-br from-[#38BDF8]/35 via-slate-400/10 to-[#2563EB]/30 p-[1px] transition-all duration-300 hover:-translate-y-1.5 hover:from-[#38BDF8]/70 hover:shadow-[0_24px_60px_-18px_rgba(56,189,248,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="project-card group relative min-w-0 rounded-3xl bg-gradient-to-br from-[#38BDF8]/35 via-slate-400/10 to-[#2563EB]/30 p-[1px] transition-all duration-300 hover:-translate-y-1.5 hover:from-[#38BDF8]/70 hover:shadow-[0_24px_60px_-18px_rgba(56,189,248,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[calc(1.5rem-1px)] bg-gradient-to-b from-[#11223A] to-[#0B1526]">
         <button
