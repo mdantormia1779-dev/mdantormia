@@ -67,11 +67,11 @@ const ROW_TWO = [
 ];
 
 const SkillItem = ({ skill }) => (
-  <li className="group flex h-32 w-32 sm:h-36 sm:w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl bg-[#11223A]/80 border border-slate-400/15 transition-colors duration-300 hover:border-[#38BDF8]/40 hover:bg-[#182F4D]/80">
-    <span className="text-5xl sm:text-6xl transition-transform duration-300 group-hover:scale-110">
+  <li className="group flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-400/15 bg-[#11223A]/80 px-2 transition-colors duration-300 hover:border-[#38BDF8]/40 hover:bg-[#182F4D]/80 sm:h-32 sm:w-32 sm:gap-2.5 lg:h-36 lg:w-36 lg:gap-3">
+    <span className="text-4xl transition-transform duration-300 group-hover:scale-110 sm:text-5xl lg:text-6xl">
       {skill.icon}
     </span>
-    <span className="px-2 text-center text-xs font-medium text-[#CBD5E1]">
+    <span className="line-clamp-2 text-center text-[10px] font-medium leading-tight text-[#CBD5E1] sm:text-xs">
       {skill.name}
     </span>
   </li>
@@ -114,13 +114,13 @@ const MarqueeRow = ({ items, direction = "left", duration = 45, label }) => {
   return (
     <div ref={trackRef} className="flex w-max will-change-transform">
       {/* Copy 1 */}
-      <ul className="flex shrink-0 gap-5 pr-5" aria-label={label}>
+      <ul className="flex shrink-0 gap-3 pr-3 sm:gap-5 sm:pr-5" aria-label={label}>
         {items.map((skill) => (
           <SkillItem key={skill.name} skill={skill} />
         ))}
       </ul>
       {/* Copy 2 (for the seamless loop, hidden from screen readers) */}
-      <ul className="flex shrink-0 gap-5 pr-5" aria-hidden="true">
+      <ul className="flex shrink-0 gap-3 pr-3 sm:gap-5 sm:pr-5" aria-hidden="true">
         {items.map((skill) => (
           <SkillItem key={`copy-${skill.name}`} skill={skill} />
         ))}
@@ -135,11 +135,11 @@ const MarqueeRow = ({ items, direction = "left", duration = 45, label }) => {
 
 const Skill = () => {
   return (
-    <div className="relative overflow-hidden bg-[#0B1526] py-2 text-[#F1F5F9]">
+    <div className="relative overflow-x-clip bg-[#0B1526] py-2 text-[#F1F5F9]">
       {/* Background glow + soft dot grid (same as About page) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-[320px] w-[520px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl"
+        className="pointer-events-none absolute -top-24 right-0 h-[240px] w-[320px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl sm:h-[320px] sm:w-[520px]"
       />
       <div
         aria-hidden="true"
@@ -153,28 +153,28 @@ const Skill = () => {
         }}
       />
 
-      <section className="container relative z-10 mx-auto border-b border-slate-400/15 px-4 pb-16 sm:px-6 lg:px-8">
+      <section className="container relative z-10 mx-auto border-b border-slate-400/15 px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
         {/* SECTION HEADER */}
-        <div className="mb-10 text-center md:text-left">
+        <div className="mb-8 text-center sm:mb-10 md:text-left">
           <h2 className="flex items-center justify-center gap-3 text-2xl font-bold text-white sm:text-3xl md:justify-start md:text-4xl">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8] ring-1 ring-[#38BDF8]/20">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8] ring-1 ring-[#38BDF8]/20 sm:h-10 sm:w-10">
               <FaLayerGroup size={18} aria-hidden="true" />
             </span>
             Skills & Tech Stack
           </h2>
-          <p className="mt-2 max-w-2xl text-sm font-normal text-[#94A3B8] sm:text-base">
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-normal text-[#94A3B8] sm:text-base md:mx-0">
             Modern technologies I use to build scalable web products.
           </p>
         </div>
 
         {/* SKILLS: TWO ROWS, ALWAYS MOVING */}
         <div
-          className="relative -mx-4 flex flex-col gap-5 overflow-hidden py-4 sm:-mx-6 lg:-mx-8"
+          className="relative -mx-4 flex flex-col gap-3 overflow-hidden py-3 sm:-mx-6 sm:gap-5 sm:py-4 lg:-mx-8"
           style={{
             maskImage:
-              "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+              "linear-gradient(to right, transparent, black 5%, black 95%, transparent)",
             WebkitMaskImage:
-              "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+              "linear-gradient(to right, transparent, black 5%, black 95%, transparent)",
           }}
         >
           {/* Row 1: right -> left */}
@@ -184,7 +184,7 @@ const Skill = () => {
         </div>
 
         {/* INTEGRATED EDUCATION COMPONENT */}
-        <div className="mt-14">
+        <div className="mt-10 sm:mt-14">
           <Education />
         </div>
       </section>

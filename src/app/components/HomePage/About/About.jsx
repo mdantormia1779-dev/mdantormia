@@ -61,14 +61,19 @@ const About = () => {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 80%",
+            start: "top 82%",
             once: true,
           },
         }
       );
     }, sectionRef);
 
-    return () => ctx.revert();
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ctx.revert();
+    };
   }, []);
 
   const handleCopyEmail = async () => {
@@ -85,172 +90,199 @@ const About = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="relative min-h-screen w-full bg-[#0B1526] text-[#F1F5F9] overflow-hidden flex items-center"
+      className="relative flex min-h-[640px] w-full items-center overflow-x-clip bg-[#0B1526] py-10 text-[#F1F5F9] sm:py-16 md:py-0 lg:min-h-screen"
     >
-      {/* Portrait */}
+      {/* Desktop/Tablet background portrait (md+) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-full md:w-[48%]"
+        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[46%] md:block lg:w-[48%]"
       >
         <img
           src="/antor.png"
           alt=""
-          className="w-full h-full object-cover object-top opacity-60 md:opacity-95 select-none"
+          className="h-full w-full select-none object-cover object-top opacity-95"
         />
         <div className="absolute inset-0 bg-gradient-to-l from-[#0B1526] via-[#0B1526]/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1526]/80 via-transparent to-[#0B1526]/30" />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 py-20 flex justify-end">
-        <div className="w-full md:w-[54%] flex flex-col gap-7 bg-[#0B1526]/75 md:bg-transparent backdrop-blur-md md:backdrop-blur-none rounded-3xl p-6 sm:p-8 md:p-0">
-          {/* Status */}
-          <div className="about-reveal inline-flex items-center gap-2 w-fit px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-xs font-medium text-emerald-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            Open to work
-          </div>
-
-          {/* Name + role */}
-          <div className="about-reveal space-y-3">
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
-              Md Antor Mia
-            </h2>
-            <p className="text-lg sm:text-xl font-medium text-[#38BDF8]">
-              Full-Stack Developer
-            </p>
-            <div className="w-20 h-[2px] bg-gradient-to-r from-[#38BDF8] to-[#2563EB]" />
-          </div>
-
-          {/* What I build */}
-          <ul className="about-reveal grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {BUILDS.map(({ Icon, title, note }) => (
-              <li
-                key={title}
-                className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#38BDF8]/10 to-[#2563EB]/5 border border-[#38BDF8]/20 px-3.5 py-3"
-              >
-                <Icon
-                  size={22}
-                  className="shrink-0 text-[#38BDF8]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white leading-tight">
-                    {title}
-                  </p>
-                  <p className="text-[11px] text-[#94A3B8] leading-tight mt-0.5">
-                    {note}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Key facts: icon + value */}
-          <div className="about-reveal grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {FACTS.map(({ Icon, value, label }) => (
-              <div
-                key={label}
-                className="flex items-center gap-3 rounded-xl bg-[#11223A]/85 border border-slate-400/15 px-3.5 py-3"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-base font-bold text-white leading-tight truncate">
-                    {value}
-                  </p>
-                  <p className="text-[11px] text-[#94A3B8] leading-tight mt-0.5">
-                    {label}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Actions */}
-          <div className="about-reveal flex flex-wrap items-center gap-3">
-            <a
-              href="/api/cv/download"
-              download
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#0B1526] text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
-            >
-              <FaDownload aria-hidden="true" />
-              Download CV
-            </a>
-            <Link
-              href="/about"
-              className="group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#11223A]/85 hover:bg-[#182F4D] border border-slate-400/20 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
-            >
-              Full profile
-              <FaArrowRight
-                className="text-xs text-[#38BDF8] group-hover:translate-x-1 transition-transform"
-                aria-hidden="true"
+      <div className="container relative z-10 mx-auto max-w-6xl px-4 sm:px-8 lg:px-12 md:py-20">
+        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
+          {/* Mobile/small-tablet portrait card */}
+          <div className="about-reveal mx-auto w-full max-w-[300px] sm:max-w-[360px] md:hidden">
+            <div className="relative overflow-hidden rounded-3xl border border-slate-400/20 bg-[#11223A]/70 shadow-2xl">
+              <img
+                src="/antor.png"
+                alt="Md Antor Mia"
+                className="h-[270px] w-full select-none object-cover object-top sm:h-[320px]"
               />
-            </Link>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1526] via-[#0B1526]/50 to-transparent"
+              />
+            </div>
           </div>
 
-          {/* Contact row */}
-          <div className="about-reveal flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-slate-400/15">
-            <div className="flex flex-col gap-2 text-sm text-[#CBD5E1]">
-              <div className="flex items-center gap-2">
-                <FaEnvelope className="text-[#38BDF8]" aria-hidden="true" />
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="hover:text-[#38BDF8] transition-colors"
-                >
-                  {EMAIL}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label={copied ? "Email copied" : "Copy email"}
-                  className="p-1.5 rounded-lg bg-[#11223A]/80 hover:bg-[#182F4D] border border-slate-400/20 text-[#94A3B8] hover:text-[#38BDF8] transition-colors cursor-pointer"
-                >
-                  {copied ? (
-                    <FaCheck size={11} className="text-emerald-400" />
-                  ) : (
-                    <FaCopy size={11} />
-                  )}
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#94A3B8]">
-                <span className="flex items-center gap-2">
-                  <FaMapMarkerAlt className="text-[#38BDF8]" aria-hidden="true" />
-                  Dhaka, Bangladesh
-                </span>
-                <span className="flex items-center gap-2">
-                  <FaLanguage
-                    size={16}
-                    className="text-[#38BDF8]"
-                    aria-hidden="true"
-                  />
-                  Bengali • English
-                </span>
-              </div>
+          {/* Spacer for desktop portrait column */}
+          <div className="hidden md:col-span-5 md:block" aria-hidden="true" />
+
+          {/* Right column */}
+          <div className="flex w-full flex-col gap-5 rounded-3xl border border-slate-400/15 bg-[#0B1526]/85 p-5 backdrop-blur-md sm:gap-6 sm:p-7 md:col-span-7 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+            {/* Status */}
+            <div className="about-reveal inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Open to work
             </div>
 
-            <div className="flex items-center gap-2.5">
+            {/* Name + role */}
+            <div className="about-reveal space-y-2.5 sm:space-y-3">
+              <h2 className="text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Md Antor Mia
+              </h2>
+              <p className="text-base font-medium text-[#38BDF8] sm:text-xl">
+                Full-Stack Developer
+              </p>
+              <div className="h-[2px] w-20 bg-gradient-to-r from-[#38BDF8] to-[#2563EB]" />
+            </div>
+
+            {/* What I build */}
+            <ul className="about-reveal grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+              {BUILDS.map(({ Icon, title, note }) => (
+                <li
+                  key={title}
+                  className="flex items-center gap-3 rounded-xl border border-[#38BDF8]/20 bg-gradient-to-br from-[#38BDF8]/10 to-[#2563EB]/5 px-3.5 py-3"
+                >
+                  <Icon
+                    size={20}
+                    className="shrink-0 text-[#38BDF8]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold leading-tight text-white">
+                      {title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-tight text-[#94A3B8]">
+                      {note}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Key facts: icon + value */}
+            <div className="about-reveal grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+              {FACTS.map(({ Icon, value, label }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-3 rounded-xl border border-slate-400/15 bg-[#11223A]/85 px-3.5 py-3"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold leading-tight text-white sm:text-base">
+                      {value}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-tight text-[#94A3B8]">
+                      {label}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div className="about-reveal flex flex-wrap items-center gap-3">
               <a
-                href="https://github.com/mdantormia1779-dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="w-10 h-10 rounded-xl bg-[#11223A]/85 hover:bg-[#182F4D] border border-slate-400/20 flex items-center justify-center text-[#CBD5E1] hover:text-[#38BDF8] transition-colors"
+                href="/api/cv/download"
+                download
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] px-5 py-3 text-sm font-semibold text-[#0B1526] transition-colors hover:bg-[#7DD3FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:w-auto"
               >
-                <FaGithub size={17} />
+                <FaDownload aria-hidden="true" />
+                Download CV
               </a>
-              <a
-                href="https://www.linkedin.com/in/mdantormia"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="w-10 h-10 rounded-xl bg-[#11223A]/85 hover:bg-[#182F4D] border border-slate-400/20 flex items-center justify-center text-[#CBD5E1] hover:text-[#38BDF8] transition-colors"
+              <Link
+                href="/about"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-400/20 bg-[#11223A]/85 px-5 py-3 text-sm font-semibold transition-colors hover:bg-[#182F4D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] sm:w-auto"
               >
-                <FaLinkedinIn size={17} />
-              </a>
+                Full profile
+                <FaArrowRight
+                  className="text-xs text-[#38BDF8] transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+
+            {/* Contact row */}
+            <div className="about-reveal flex flex-col justify-between gap-4 border-t border-slate-400/15 pt-5 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-col gap-2 text-sm text-[#CBD5E1]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <FaEnvelope
+                    className="shrink-0 text-[#38BDF8]"
+                    aria-hidden="true"
+                  />
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="break-all transition-colors hover:text-[#38BDF8]"
+                  >
+                    {EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label={copied ? "Email copied" : "Copy email"}
+                    className="shrink-0 cursor-pointer rounded-lg border border-slate-400/20 bg-[#11223A]/80 p-1.5 text-[#94A3B8] transition-colors hover:bg-[#182F4D] hover:text-[#38BDF8]"
+                  >
+                    {copied ? (
+                      <FaCheck size={11} className="text-emerald-400" />
+                    ) : (
+                      <FaCopy size={11} />
+                    )}
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#94A3B8]">
+                  <span className="flex items-center gap-2">
+                    <FaMapMarkerAlt
+                      className="text-[#38BDF8]"
+                      aria-hidden="true"
+                    />
+                    Gaibandha, Bangladesh
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <FaLanguage
+                      size={16}
+                      className="text-[#38BDF8]"
+                      aria-hidden="true"
+                    />
+                    Bengali • English
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <a
+                  href="https://github.com/mdantormia1779-dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-400/20 bg-[#11223A]/85 text-[#CBD5E1] transition-colors hover:bg-[#182F4D] hover:text-[#38BDF8]"
+                >
+                  <FaGithub size={17} />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/mdantormia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-400/20 bg-[#11223A]/85 text-[#CBD5E1] transition-colors hover:bg-[#182F4D] hover:text-[#38BDF8]"
+                >
+                  <FaLinkedinIn size={17} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

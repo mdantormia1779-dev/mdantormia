@@ -220,7 +220,7 @@ const ProjectPage = () => {
       <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         {/* HEADER */}
         <header className="mx-auto mb-10 max-w-3xl space-y-4 text-center">
-          <div className="project-page-header inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/60 px-3.5 py-1.5 text-xs font-semibold text-cyan-300 backdrop-blur-md">
+          <div className="project-page-header mt-8 lg:mt-0 inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/60 px-3.5 py-1.5 text-xs font-semibold text-cyan-300 backdrop-blur-md">
             <FaFolderOpen className="text-xs text-cyan-400" aria-hidden="true" />
             Complete Portfolio
           </div>
