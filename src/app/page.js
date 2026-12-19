@@ -32,7 +32,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="overflow-hidden bg-[#07192d] text-white space-y-12 md:space-y-0">
+    <div className="overflow-x-clip bg-[#07192d] text-white space-y-12 md:space-y-0">
       {/* 1. Banner Section (Using animate instead of whileInView to prevent initial load shift) */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}

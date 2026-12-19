@@ -7,10 +7,10 @@
   }
 
   body {
-    background-color: #030712;
-    color: #F3F4F6;
-    overflow-x: hidden;
-  }
+  background-color: #030712;
+  color: #F3F4F6;
+  overflow-x: clip;   /* ✅ scroll container banay na, sticky kaj korbe */
+}
 
   ::selection {
     background-color: rgba(99, 102, 241, 0.4);

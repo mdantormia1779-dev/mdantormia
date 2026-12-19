@@ -1,250 +1,94 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FaArrowRight, FaFolderOpen } from "react-icons/fa";
 import {
-  FaArrowRight,
-  FaExternalLinkAlt,
-  FaFolderOpen,
-  FaGithub,
-  FaLayerGroup,
-} from "react-icons/fa";
-import Card, { fallbackProjects, sortProjectsByRecent } from "../Card.jsx/Card";
+  BigProjectCard,
+  fallbackProjects,
+  focusRing,
+  getProject,
+  matchesCategory,
+  sortProjectsByRecent,
+} from "../Card.jsx/Card";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /* =====================================================
    SETTINGS
    ===================================================== */
 
 const CATEGORIES = ["All", "Full Stack", "Frontend", "Next.js"];
-const LIMIT = 3; // how many projects to show on this section
+const LIMIT = 3;
 
-/* =====================================================
-   HELPERS
-   Read a project's fields safely, whatever the field names are.
-   ===================================================== */
+const SCRUB = 1;
+const SNAP = false;
+const DESKTOP_STEP_VH = 0.9;
+const MOBILE_STEP_VH = 0.75;
+const RESPECT_REDUCED_MOTION = true;
 
-const pick = (project, keys) => {
-  for (const key of keys) {
-    const value = project?.[key];
-    if (value !== undefined && value !== null && value !== "") return value;
-  }
-  return "";
-};
-
-const getImage = (project) => {
-  const value = pick(project, [
-    "image",
-    "thumbnail",
-    "img",
-    "imageUrl",
-    "photo",
-    "cover",
-    "screenshot",
-    "images",
-  ]);
-  if (Array.isArray(value)) {
-    const first = value[0];
-    return typeof first === "string" ? first : first?.url || "";
-  }
-  if (value && typeof value === "object") return value.url || value.src || "";
-  return value || "";
-};
-
-const getTech = (project) => {
-  const value = pick(project, [
-    "technologies",
-    "techStack",
-    "tech",
-    "tags",
-    "stack",
-    "tools",
-  ]);
-  if (Array.isArray(value)) return value.map(String);
-  if (typeof value === "string") {
-    return value.split(",").map((t) => t.trim()).filter(Boolean);
-  }
-  return [];
-};
-
-const getProject = (project) => ({
-  title: pick(project, ["title", "name", "projectName"]) || "Untitled project",
-  description: pick(project, ["description", "shortDescription", "desc", "summary"]),
-  image: getImage(project),
-  tech: getTech(project),
-  live: pick(project, ["liveLink", "liveUrl", "live", "demo", "demoLink", "liveDemo", "link", "url"]),
-  github: pick(project, ["githubLink", "github", "githubUrl", "repo", "repoLink", "sourceCode", "gitHub"]),
-  category: [].concat(pick(project, ["category", "type"]) || []).join(", "),
-});
-
-const matchesCategory = (project, category) => {
-  if (category === "All") return true;
-  const { category: cat, tech, title } = getProject(project);
-  const haystack = `${cat} ${tech.join(" ")} ${title}`.toLowerCase();
-  const wanted = category.toLowerCase();
-  if (wanted === "full stack") {
-    return /full[\s-]?stack|mern|node|express|mongo|prisma|postgres/.test(haystack);
-  }
-  return haystack.includes(wanted);
-};
-
-const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]";
-
-/* =====================================================
-   ONE BIG PROJECT CARD
-   ===================================================== */
-
-const BigProjectCard = ({ project, index, total }) => {
-  const { title, description, image, tech, live, github, category } = getProject(project);
-  const number = String(index + 1).padStart(2, "0");
-  const reversed = index % 2 === 1;
-
-  return (
-    <div
-      className="proj-stack mb-8 lg:sticky lg:top-[calc(6rem+var(--stack)*14px)] lg:mb-10"
-      style={{ "--stack": index }}
-    >
-      <div className="proj-reveal">
-        <article className="proj-card rounded-3xl bg-gradient-to-br from-[#38BDF8]/50 via-slate-400/15 to-[#2563EB]/40 p-[1px] shadow-2xl shadow-black/40 will-change-transform">
-          <div
-            className={`relative grid overflow-hidden rounded-[calc(1.5rem-1px)] bg-gradient-to-br from-[#12263F] to-[#0D1A2E] lg:min-h-[calc(100vh-10rem)] lg:grid-cols-[1.3fr_1fr] ${
-              reversed ? "lg:[&>*:first-child]:order-2" : ""
-            }`}
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#38BDF8]/10 blur-3xl"
-            />
-
-            {/* IMAGE (browser frame) */}
-            <div className="relative flex items-center p-5 sm:p-8 lg:p-10">
-              <div className="w-full overflow-hidden rounded-2xl border border-slate-400/20 bg-[#0B1526] shadow-2xl shadow-black/50 transition-transform duration-500 hover:scale-[1.015]">
-                <div className="flex items-center gap-1.5 border-b border-slate-400/15 bg-[#11223A] px-4 py-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-                </div>
-                <div className="aspect-[16/10] w-full bg-[#0B1526]">
-                  {image ? (
-                    <img
-                      src={image}
-                      alt={title}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#38BDF8]/10 to-[#2563EB]/10 text-[#38BDF8]/60">
-                      <FaLayerGroup size={56} aria-hidden="true" />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* DETAILS */}
-            <div className="relative flex flex-col justify-center gap-5 p-6 pt-2 sm:p-8 sm:pt-2 lg:p-10 lg:pl-4">
-              <div className="flex items-center gap-3 text-sm">
-                <span className="font-extrabold text-[#38BDF8]">{number}</span>
-                <span aria-hidden="true" className="h-px w-10 bg-slate-400/30" />
-                <span className="text-[#94A3B8]">of {String(total).padStart(2, "0")}</span>
-                {category && (
-                  <span className="ml-auto rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3 py-1 text-xs font-medium text-[#7DD3FC]">
-                    {category}
-                  </span>
-                )}
-              </div>
-
-              <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
-                {title}
-              </h3>
-
-              {description && (
-                <p className="line-clamp-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
-                  {description}
-                </p>
-              )}
-
-              {tech.length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label="Technologies used">
-                  {tech.slice(0, 8).map((t) => (
-                    <li
-                      key={t}
-                      className="rounded-lg border border-slate-400/15 bg-[#0B1526]/60 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8]/40 hover:text-white"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {(live || github) && (
-                <div className="mt-1 flex flex-wrap gap-3">
-                  {live && (
-                    <a
-                      href={live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 rounded-xl bg-[#38BDF8] px-5 py-3 text-sm font-semibold text-[#0B1526] shadow-lg shadow-[#38BDF8]/20 transition-colors hover:bg-[#7DD3FC] ${focusRing}`}
-                    >
-                      Live demo
-                      <FaExternalLinkAlt size={11} aria-hidden="true" />
-                    </a>
-                  )}
-                  {github && (
-                    <a
-                      href={github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 rounded-xl border border-slate-400/20 bg-[#11223A]/85 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#182F4D] ${focusRing}`}
-                    >
-                      <FaGithub className="text-[#38BDF8]" aria-hidden="true" />
-                      GitHub
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  );
-};
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const pad = (n) => String(n).padStart(2, "0");
 
 /* =====================================================
    SECTION
    ===================================================== */
 
 const Project = () => {
-  const [projectData, setProjectData] = useState(sortProjectsByRecent(fallbackProjects));
+  const [projectData, setProjectData] = useState(() => sortProjectsByRecent(fallbackProjects));
   const [activeCategory, setActiveCategory] = useState("All");
+  const [active, setActive] = useState(0);
+  const [env, setEnv] = useState({ reduced: false, mobile: false });
+
   const containerRef = useRef(null);
+  const trackRef = useRef(null);
   const listRef = useRef(null);
+  const barRef = useRef(null);
+  const triggerRef = useRef(null);
 
   // Fast background fetch with timeout and sorting
   useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
+
     const fetchProjects = async () => {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
-
       try {
         const response = await fetch(`${apiUrl}/projects`, { signal: controller.signal });
-        clearTimeout(timeoutId);
         const result = await response.json();
-        if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+        if (result?.success && Array.isArray(result.data) && result.data.length > 0) {
           setProjectData(sortProjectsByRecent(result.data));
         } else if (Array.isArray(result) && result.length > 0) {
           setProjectData(sortProjectsByRecent(result));
         }
       } catch {
-        // Silently use fallback projects
+        // Silently keep fallback projects
+      } finally {
+        clearTimeout(timeoutId);
       }
     };
 
     fetchProjects();
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  // Device settings: reduced motion + phone size
+  useEffect(() => {
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mb = window.matchMedia("(max-width: 767px)");
+    const read = () => setEnv({ reduced: rm.matches, mobile: mb.matches });
+    read();
+    rm.addEventListener("change", read);
+    mb.addEventListener("change", read);
+    return () => {
+      rm.removeEventListener("change", read);
+      mb.removeEventListener("change", read);
+    };
   }, []);
 
   const visible = useMemo(
@@ -252,158 +96,335 @@ const Project = () => {
     [projectData, activeCategory]
   );
 
-  // Scroll animations
+  const total = visible.length;
+  const animated = total > 1 && !(RESPECT_REDUCED_MOTION && env.reduced);
+  const stepVh = env.mobile ? MOBILE_STEP_VH : DESKTOP_STEP_VH;
+  const depthK = env.mobile ? 0.6 : 1;
+
+  // Header fade-in (once)
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const root = containerRef.current;
-    if (!root) return;
+    if (!root || !animated) return;
 
-    const mm = gsap.matchMedia(root);
-
-    // Header + cards fade in (skipped when the device asks for reduced motion)
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const ctx = gsap.context(() => {
       gsap.fromTo(
         ".project-header-reveal",
         { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }
+        { y: 0, opacity: 1, duration: 0.45, ease: "power2.out", clearProps: "transform" }
       );
+    }, root);
 
-      gsap.utils.toArray(".proj-reveal").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 60, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          }
-        );
+    return () => ctx.revert();
+  }, [animated]);
+
+  // Sticky stacked-deck animation (CSS sticky + scrubbed GSAP timeline)
+  useEffect(() => {
+    const root = containerRef.current;
+    const track = trackRef.current;
+    const list = listRef.current;
+    if (!root || !track || !list || !animated) return;
+
+    let lastActive = -1;
+
+    const ctx = gsap.context(() => {
+      const cards = Array.from(list.querySelectorAll("[data-card]"));
+      if (cards.length < 2) return;
+
+      const shades = cards.map((c) => c.querySelector("[data-shade]"));
+      const k = depthK;
+
+      const pose = (idx, d) => ({
+        scale: 1 - 0.06 * d * k,
+        y: -28 * d * k,
+        rotationX: 5 * d * k,
+        rotation: (idx % 2 === 0 ? -1 : 1) * 0.9 * d * k,
+        opacity: clamp(3 - d, 0, 1),
       });
-    });
+      const shadeAt = (d) => Math.min(0.75, 0.38 * d);
 
-    // Big screens: when the next project slides over, the previous one
-    // shrinks and fades back, like a stack of cards.
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const stacks = gsap.utils.toArray(".proj-stack");
-      stacks.forEach((stack, i) => {
-        const next = stacks[i + 1];
-        if (!next) return;
-        gsap.to(stack.querySelector(".proj-card"), {
-          scale: 0.92,
-          opacity: 0.45,
-          ease: "none",
-          scrollTrigger: {
-            trigger: next,
-            start: "top 90%",
-            end: "top 25%",
-            scrub: true,
-          },
+      gsap.set(cards, {
+        transformPerspective: 1400,
+        transformOrigin: "50% 100%",
+        force3D: true,
+      });
+
+      cards.forEach((card, i) => {
+        if (i === 0) {
+          gsap.set(card, { ...pose(0, 0), yPercent: 0 });
+        } else {
+          gsap.set(card, { yPercent: 105, scale: 1.03, opacity: 1 });
+        }
+        if (shades[i]) {
+          gsap.set(shades[i], { opacity: 0 });
+        }
+      });
+
+      const applyActive = (i) => {
+        cards.forEach((c, idx) => {
+          if (idx === i) c.removeAttribute("inert");
+          else c.setAttribute("inert", "");
         });
+        setActive(i);
+      };
+
+      const sync = (self) => {
+        if (!self) return;
+        const progress = clamp(self.progress, 0, 1);
+        if (barRef.current) gsap.set(barRef.current, { scaleX: progress });
+        const next = Math.round(progress * (cards.length - 1));
+        if (next !== lastActive) {
+          lastActive = next;
+          applyActive(next);
+        }
+      };
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: track,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: SCRUB,
+          invalidateOnRefresh: true,
+          snap: SNAP
+            ? {
+                snapTo: 1 / (cards.length - 1),
+                duration: { min: 0.2, max: 0.5 },
+                ease: "power1.inOut",
+              }
+            : undefined,
+          onUpdate: sync,
+          onRefresh: sync,
+        },
       });
-    });
 
-    ScrollTrigger.refresh();
+      triggerRef.current = tl.scrollTrigger || null;
 
-    return () => mm.revert();
-  }, [visible.length, activeCategory]);
+      // Step t: incoming card t rises; earlier cards step 1 level deeper without overlapping tweens
+      const transitions = cards.length - 1;
+      for (let t = 1; t <= transitions; t++) {
+        const at = t - 1;
+
+        tl.fromTo(
+          cards[t],
+          { yPercent: 105, scale: 1.03 },
+          { yPercent: 0, scale: 1, duration: 1, ease: "power2.out", immediateRender: false },
+          at
+        );
+
+        for (let j = 0; j < t; j++) {
+          const fromDepth = t - 1 - j;
+          const toDepth = t - j;
+
+          tl.to(
+            cards[j],
+            {
+              ...pose(j, toDepth),
+              duration: 1,
+              ease: "power1.inOut",
+              immediateRender: false,
+            },
+            at
+          );
+
+          if (shades[j]) {
+            tl.to(
+              shades[j],
+              {
+                opacity: shadeAt(toDepth),
+                duration: 1,
+                ease: "power1.inOut",
+                immediateRender: false,
+              },
+              at
+            );
+          }
+
+          // Keep initial depth consistent on reverse scroll
+          if (fromDepth === 0 && at === 0) {
+            gsap.set(cards[j], pose(j, 0));
+          }
+        }
+      }
+
+      if (tl.scrollTrigger) {
+        sync(tl.scrollTrigger);
+      }
+    }, root);
+
+    const refresh = () => ScrollTrigger.refresh();
+    const rafId = requestAnimationFrame(refresh);
+    window.addEventListener("load", refresh);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("load", refresh);
+      ctx.revert();
+      list.querySelectorAll("[data-card]").forEach((c) => c.removeAttribute("inert"));
+      triggerRef.current = null;
+      setActive(0);
+    };
+  }, [animated, total, activeCategory, stepVh, depthK, projectData]);
+
+  const goTo = useCallback(
+    (i) => {
+      const st = triggerRef.current;
+      if (!st || total < 2) return;
+      const y = st.start + (i / (total - 1)) * (st.end - st.start);
+      window.scrollTo({ top: y, behavior: "smooth" });
+    },
+    [total]
+  );
 
   return (
-    <section
-      ref={containerRef}
-      className="relative overflow-x-clip bg-[#0B1526] py-6 text-[#F1F5F9]"
-    >
-      {/* Background glow + soft dot grid */}
+    <section ref={containerRef} className="relative overflow-x-clip bg-[#0B1526] text-[#F1F5F9]">
+      {/* TRACK: tall wrapper that gives the sticky stage its scroll room */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-20 top-1/2 h-[400px] w-[400px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-[0.3]"
-        style={{
-          backgroundImage:
-            "radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px)",
-          backgroundSize: "26px 26px",
-          maskImage: "linear-gradient(to bottom, black, transparent)",
-          WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-        }}
-      />
+        ref={trackRef}
+        className="relative"
+        style={
+          animated
+            ? { height: `calc(100svh + ${Math.round((total - 1) * stepVh * 100)}svh)` }
+            : undefined
+        }
+      >
+        {/* STAGE: sticks to the top while the track scrolls past */}
+        <div
+          className={`relative py-6 ${
+            animated ? "sticky top-0 h-[100svh] overflow-hidden" : ""
+          }`}
+        >
+          {/* Background glow + soft dot grid */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 top-1/2 h-[400px] w-[400px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-[0.3]"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(148,163,184,0.18) 1px, transparent 1px)",
+              backgroundSize: "26px 26px",
+              maskImage: "linear-gradient(to bottom, black, transparent)",
+              WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
+            }}
+          />
 
-      <div className="container relative z-10 mx-auto px-4 pb-16 sm:px-6 lg:px-8">
-        {/* HEADER & FILTER */}
-        <div className="project-header-reveal mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="text-center md:text-left">
-            <h2 className="flex items-center justify-center gap-3 text-2xl font-bold text-white sm:text-3xl md:justify-start md:text-4xl">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8] ring-1 ring-[#38BDF8]/20">
-                <FaFolderOpen size={18} aria-hidden="true" />
-              </span>
-              Recent Projects
-            </h2>
-            <p className="mt-2 max-w-xl text-sm font-normal text-[#94A3B8] sm:text-base">
-              Web applications I built, from idea to deployment.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveCategory(cat)}
-                aria-pressed={activeCategory === cat}
-                className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${focusRing} ${
-                  activeCategory === cat
-                    ? "bg-[#38BDF8] text-[#0B1526] shadow-lg shadow-[#38BDF8]/20"
-                    : "border border-slate-400/20 bg-[#11223A]/85 text-[#CBD5E1] hover:border-[#38BDF8]/40 hover:text-white"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-
-            <Link
-              href="/project"
-              className={`group ml-1 hidden items-center gap-1.5 rounded-xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3.5 py-1.5 text-xs font-semibold text-[#7DD3FC] transition-colors hover:text-white sm:text-sm lg:inline-flex ${focusRing}`}
-            >
-              Explore All
-              <FaArrowRight
-                size={11}
-                className="transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </div>
-
-        {/* BIG PROJECT CARDS (one by one, stacked while scrolling) */}
-        <div ref={listRef} key={activeCategory}>
-          {visible.length > 0 ? (
-            visible.map((project, i) => (
-              <BigProjectCard
-                key={project._id || project.id || getProject(project).title}
-                project={project}
-                index={i}
-                total={visible.length}
-              />
-            ))
-          ) : (
-            <p className="rounded-2xl border border-slate-400/15 bg-[#11223A]/80 px-6 py-10 text-center text-sm text-[#94A3B8]">
-              No projects in this category yet.
-            </p>
-          )}
-        </div>
-
-        {/* MOBILE VIEW ALL */}
-        <div className="mt-6 text-center lg:hidden">
-          <Link
-            href="/project"
-            className={`inline-flex items-center gap-2 rounded-xl bg-[#38BDF8] px-6 py-3 text-sm font-semibold text-[#0B1526] shadow-lg shadow-[#38BDF8]/20 transition-transform active:scale-95 ${focusRing}`}
+          <div
+            className={`container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 ${
+              animated ? "flex h-full flex-col pb-2" : "pb-16"
+            }`}
           >
-            View All Projects
-            <FaArrowRight size={11} aria-hidden="true" />
-          </Link>
+            {/* HEADER & FILTER */}
+            <div className="project-header-reveal mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end lg:mb-8 lg:gap-6">
+              <div className="text-center md:text-left">
+                <h2 className="flex items-center justify-center gap-3 text-2xl font-bold text-white sm:text-3xl md:justify-start md:text-4xl">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#38BDF8] ring-1 ring-[#38BDF8]/20">
+                    <FaFolderOpen size={18} aria-hidden="true" />
+                  </span>
+                  Recent Projects
+                </h2>
+                <p className="mt-2 hidden max-w-xl text-sm font-normal text-[#94A3B8] sm:block sm:text-base">
+                  Web applications I built, from idea to deployment.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      setActive(0);
+                    }}
+                    aria-pressed={activeCategory === cat}
+                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${focusRing} ${
+                      activeCategory === cat
+                        ? "bg-[#38BDF8] text-[#0B1526] shadow-lg shadow-[#38BDF8]/20"
+                        : "border border-slate-400/20 bg-[#11223A]/85 text-[#CBD5E1] hover:border-[#38BDF8]/40 hover:text-white"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+
+                <Link
+                  href="/project"
+                  className={`group inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3 py-1.5 text-xs font-semibold text-[#7DD3FC] transition-colors hover:text-white sm:ml-1 sm:px-3.5 sm:text-sm ${focusRing}`}
+                >
+                  Explore All
+                  <FaArrowRight
+                    size={11}
+                    className="transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            {/* PROGRESS */}
+            {animated && (
+              <div className="mb-4 flex items-center gap-4">
+                <div aria-hidden="true" className="h-px flex-1 bg-slate-400/20">
+                  <div
+                    ref={barRef}
+                    className="h-full origin-left bg-gradient-to-r from-[#38BDF8] to-[#2563EB]"
+                    style={{ transform: "scaleX(0)" }}
+                  />
+                </div>
+                <span
+                  className="text-xs font-semibold tabular-nums text-[#CBD5E1] sm:text-sm"
+                  aria-live="polite"
+                >
+                  {pad(active + 1)}
+                  <span className="text-[#94A3B8]"> / {pad(total)}</span>
+                </span>
+                <nav aria-label="Project navigation" className="flex gap-1.5">
+                  {visible.map((p, i) => (
+                    <button
+                      key={p._id || p.id || getProject(p).title}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Go to ${getProject(p).title}`}
+                      aria-current={i === active ? "true" : undefined}
+                      className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${focusRing} ${
+                        i === active
+                          ? "w-6 bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.6)]"
+                          : "w-2 bg-slate-400/30 hover:bg-slate-400/60"
+                      }`}
+                    />
+                  ))}
+                </nav>
+              </div>
+            )}
+
+            {/* BIG PROJECT CARDS */}
+            <div
+              ref={listRef}
+              key={`${activeCategory}-${animated}`}
+              className={`relative ${
+                animated ? "min-h-0 flex-1 [clip-path:inset(-60px_-60px_0_-60px)]" : ""
+              }`}
+            >
+              {total > 0 ? (
+                visible.map((project, i) => (
+                  <BigProjectCard
+                    key={project._id || project.id || getProject(project).title}
+                    project={project}
+                    index={i}
+                    total={total}
+                    deck={animated}
+                  />
+                ))
+              ) : (
+                <p className="rounded-2xl border border-slate-400/15 bg-[#11223A]/80 px-6 py-10 text-center text-sm text-[#94A3B8]">
+                  No projects in this category yet.
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
