@@ -111,7 +111,7 @@ const ContactPage = () => {
         
         {/* HEADER */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <div className="contact-header inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-semibold backdrop-blur-md">
+          <div className="contact-header mt-8 lg:mt-0 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-semibold backdrop-blur-md">
             <FiSend className="text-xs text-cyan-400" />
             Get in Touch
           </div>
