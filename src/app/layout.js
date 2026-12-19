@@ -22,7 +22,7 @@ export const metadata = {
     google: "ZNBz05NMgYFbEC_1mN62sfQjKVpTDZjDRVTGnQKbAg4", // কোড থেকে আপনার নির্দিষ্ট স্ট্রিংটি দিন
   },
   title: {
-    default: "Md Antor Mia - Frontend & MERN Stack Developer",
+    default: "Md Antor Mia - Full Stack Developer",
     template: "%s | Md Antor Mia",
   },
   description: "Portfolio of Md Antor Mia. Specializing in high-performance modern web applications with Next.js, React, and JavaScript.",
@@ -42,6 +42,14 @@ export const metadata = {
     "React Developer",
     "Next.js Developer",
     "Portfolio",
+    "Portfolio Website",
+    "Portfolio Website Bangladesh",
+    "Portfolio Website React",
+    "full stack developer",
+    "full stack developer Bangladesh",
+    "full stack developer React",
+    "full stack developer Next.js",
+
   ],
   
   authors: [{ name: "Md Antor Mia" }],
@@ -52,7 +60,7 @@ export const metadata = {
   },
 
   openGraph: {
-    title: "Md Antor Mia - Frontend Web Developer",
+    title: "Md Antor Mia - Full Stack Developer",
     description: "Building modern, high-performance web applications with React & Next.js.",
     url: "https://mdantormia.vercel.app",
     siteName: "Md Antor Mia",
@@ -62,14 +70,14 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Md Antor Mia - Frontend Web Developer",
+    title: "Md Antor Mia - Full Stack Developer",
     description: "Building modern, high-performance web applications with React & Next.js.",
   },
 
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
 
   robots: {
