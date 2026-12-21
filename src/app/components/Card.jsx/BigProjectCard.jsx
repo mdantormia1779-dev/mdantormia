@@ -17,12 +17,12 @@ const BigProjectCard = ({ project, index, total, deck = true }) => {
       style={{ zIndex: index + 1 }}
     >
       <article
-        className={`proj-card pointer-events-auto w-full rounded-3xl bg-gradient-to-br from-[#38BDF8]/50 via-slate-400/15 to-[#2563EB]/40 p-[1px] shadow-2xl shadow-black/40 ${
+        className={`proj-card pointer-events-auto min-h-0 w-full rounded-3xl bg-gradient-to-br from-[#38BDF8]/50 via-slate-400/15 to-[#2563EB]/40 p-[1px] shadow-2xl shadow-black/40 ${
           deck ? "h-full max-h-[680px]" : ""
         }`}
       >
         <div
-          className={`relative grid overflow-hidden rounded-[calc(1.5rem-1px)] bg-gradient-to-br from-[#12263F] to-[#0D1A2E] ${
+          className={`relative grid min-h-0 overflow-hidden rounded-[calc(1.5rem-1px)] bg-gradient-to-br from-[#12263F] to-[#0D1A2E] ${
             reversed ? "lg:grid-cols-[1fr_1.3fr]" : "lg:grid-cols-[1.3fr_1fr]"
           } ${deck ? "h-full max-lg:grid-rows-[auto_minmax(0,1fr)]" : ""}`}
         >
@@ -43,8 +43,8 @@ const BigProjectCard = ({ project, index, total, deck = true }) => {
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
               </div>
               <div
-                className={`aspect-[16/10] w-full bg-[#0B1526] ${
-                  deck ? "max-h-[24svh] lg:max-h-[46svh]" : ""
+                className={`h-[clamp(7rem,22svh,10rem)] w-full bg-[#0B1526] sm:h-auto sm:aspect-[16/10] ${
+                  deck ? "lg:max-h-[46svh]" : ""
                 }`}
               >
                 {image ? (
@@ -63,7 +63,7 @@ const BigProjectCard = ({ project, index, total, deck = true }) => {
             </div>
           </div>
 
-          <div className="relative flex min-h-0 flex-col justify-center gap-3 p-5 pt-1 sm:gap-4 sm:p-7 sm:pt-1 lg:gap-5 lg:p-10 lg:pl-4 lg:pt-10">
+          <div className="relative flex min-h-0 flex-col justify-start gap-3 overflow-y-auto overscroll-contain p-5 pt-1 sm:gap-4 sm:p-7 sm:pt-1 lg:justify-center lg:gap-5 lg:overflow-visible lg:p-10 lg:pl-4 lg:pt-10">
             <div className="flex items-center gap-3 text-sm">
               <span className="font-extrabold text-[#38BDF8]">{number}</span>
               <span aria-hidden="true" className="h-px w-10 bg-slate-400/30" />
